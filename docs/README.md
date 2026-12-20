@@ -1,4 +1,4 @@
-# Monte Carlo Revenue Forecast — Agentforce Integration
+# Monte Carlo revenue forecast: Agentforce integration
 
 A stateless Monte Carlo simulation service that plugs into Salesforce Agentforce,
 letting your AI Agent answer questions like:
@@ -47,9 +47,9 @@ graph TD
 ```
 
 **Data flows from left to right. Notice:**
-- Salesforce Opportunities stay in Salesforce — only `amount`, `probability`, and `close_date` are sent externally
-- The simulation service is stateless — no data is stored after the response
-- The Agentforce LLM never touches raw data — it only sees the narrative summary
+- Salesforce Opportunities stay in Salesforce. Only `amount`, `probability`, and `close_date` are sent externally
+- The simulation service is stateless. No data is stored after the response
+- The Agentforce LLM never touches raw data. It only sees the narrative summary
 
 ---
 
@@ -77,7 +77,7 @@ curl http://localhost:8000/health
 # → {"status":"ok","version":"1.0.0","timestamp":"..."}
 ```
 
-Open the interactive API docs at **http://localhost:8000/docs** — you can test
+Open the interactive API docs at **http://localhost:8000/docs**. You can test
 the simulation endpoint right from your browser.
 
 ### Run a sample simulation
@@ -235,7 +235,7 @@ This is designed for customers who ask _"what data leaves Salesforce?"_
 - `amount` (deal size as a number)
 - `probability` (win probability as a decimal)
 - `close_date` (expected close date)
-- An internal opportunity ID (for correlation only — stripped from processing)
+- An internal opportunity ID (used only for correlation and stripped before processing)
 
 **What never leaves Salesforce:**
 - Account names
@@ -246,7 +246,7 @@ This is designed for customers who ask _"what data leaves Salesforce?"_
 
 **Why this is safe:**
 The simulation service only needs the statistical inputs to run math.
-The response contains only computed statistics — no raw data is echoed back.
+The response contains only computed statistics. No raw data is echoed back.
 All computation happens in ephemeral memory and is gone after the HTTP response.
 
 For regulated industries: this can be deployed in a customer-controlled VPC

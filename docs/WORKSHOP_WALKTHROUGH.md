@@ -1,6 +1,6 @@
 # Workshop Facilitator Guide: Agentforce Monte Carlo Forecasting
 
-**Session title:** Agentforce as Orchestrator — Live Pipeline Forecasting Demo
+**Session title:** Agentforce as orchestrator: a live pipeline forecasting demo
 **Audience:** Technical Solution Engineers, Solution Architects, Technical AEs
 **Duration:** 45–60 minutes (demo) + 30 minutes (hands-on optional)
 **Difficulty:** Intermediate (attendees can read code, may not write it daily)
@@ -41,9 +41,9 @@ ngrok http 8000
 
 **Talk track:**
 
-> "Today we're going to look at one of the most powerful patterns in Agentforce — using the agent as an *orchestrator* that calls external compute services, not just as a chat interface to Salesforce data.
+> "Today we're going to use an Agentforce agent as an *orchestrator*. It calls an external compute service as well as reading Salesforce data.
 >
-> The problem we're solving: a revenue forecast. Traditional Salesforce forecasting gives you the weighted pipeline — you multiply each deal's probability by its amount and sum them up. That tells you the *expected value*, but it doesn't tell you the *distribution of possible outcomes*.
+> The problem we're solving: a revenue forecast. Traditional Salesforce forecasting gives you the weighted pipeline. You multiply each deal's probability by its amount and sum them up. That tells you the *expected value*, but it doesn't tell you the *distribution of possible outcomes*.
 >
 > If your weighted pipeline is $10M, is that likely? Could you hit $15M? Is there a real chance you end up at $6M? Monte Carlo simulation answers these questions."
 
@@ -67,13 +67,13 @@ Monte Carlo Forecast:  $6M ──────▓▓▓▓▓▓█████�
 Key points to emphasize:
 
 **1. What stays in Salesforce:**
-> "Notice the Opportunity data stays in Salesforce — only three fields leave: amount, probability, and close date. No account names. No contacts. This is important for regulated customers."
+> "Notice the Opportunity data stays in Salesforce, only three fields leave: amount, probability, and close date. No account names. No contacts. This is important for regulated customers."
 
 **2. The LLM never sees raw data:**
-> "The Agentforce LLM doesn't write SOQL or call APIs. It decides *that* a forecast is needed, then calls the Agent Action. The Apex class does all the heavy lifting — querying data, making the callout, parsing the response."
+> "The Agentforce LLM doesn't write SOQL or call APIs. It decides *that* a forecast is needed, then calls the Agent Action. The Apex class does the work: it queries the data, makes the callout and parses the response."
 
 **3. Why external compute:**
-> "Running 10,000 simulations in Apex would be impractical — you'd hit governor limits immediately. We offload compute-intensive work to a stateless microservice. This is the Agentforce-as-orchestrator pattern."
+> "Running 10,000 simulations in Apex would hit governor limits. We offload compute-intensive work to a stateless microservice. This is the Agentforce-as-orchestrator pattern."
 
 **Show the code briefly** (don't read it line-by-line):
 
@@ -84,13 +84,13 @@ won_matrix = random_draws < probabilities
 revenue_per_run = (won_matrix * amounts).sum(axis=1)
 ```
 
-> "That's it. The magic of Monte Carlo is that it's conceptually simple — flip a weighted coin for every deal, sum the wins, repeat 10,000 times. NumPy does all 10,000 runs simultaneously in 50 milliseconds."
+> "That's it. Monte Carlo is simple. Flip a weighted coin for every deal, add up the wins, and repeat 10,000 times. NumPy does all 10,000 runs simultaneously in 50 milliseconds."
 
 ---
 
 ### Segment 3: Live Demo (15 min)
 
-**Demo flow — follow this sequence exactly.**
+**Demo flow.** Follow these steps in order.
 
 #### 3a. Show the raw API (2 min)
 Open `http://localhost:8000/docs` in browser.
@@ -108,20 +108,20 @@ Run the sample payload from the docs (or use the Swagger UI). Point to:
 Open `MonteCarloActionHandler.cls` in VS Code or browser.
 
 Navigate to the `buildDynamicSOQL` method:
-> "This is where the magic happens on the Salesforce side. The Apex class queries live Opportunity data — respecting record-level security — and shapes it into the API payload. Only amount, probability, and close date are serialized."
+> "This is the Salesforce side. The Apex class queries live Opportunity data with record-level security applied, and shapes it into the API payload. Only amount, probability, and close date are serialized."
 
 Navigate to `buildNarrativeSummary`:
-> "This builds the sentence the agent speaks. It picks the most interesting target probability — the one closest to 50%, because that's the one that gives the richest decision-making information."
+> "This builds the sentence the agent speaks. It picks the target whose probability is closest to 50%, because that one tells a manager the most."
 
 #### 3c. Show the Agent Action in Setup (3 min)
 Open Setup → Agent Studio → Your Agent → Actions.
 
-> "The instructions text here is the prompt that tells the LLM when to invoke this action. This is prompt engineering — we're teaching the AI when this tool is appropriate."
+> "The instructions text here is the prompt that tells the LLM when to invoke this action. In other words, it tells the model when to use this tool."
 
 Read the instruction aloud:
 > *"Use this action when the user asks about revenue forecasts, pipeline probability, likelihood of hitting quota..."*
 
-> "Notice it also instructs the LLM to translate natural language time references — 'this quarter' → 90 days. The LLM handles that translation before calling the Apex class."
+> "Notice it also instructs the LLM to translate natural language time references, so "this quarter" becomes 90 days. The LLM handles that translation before calling the Apex class."
 
 #### 3d. Live Agentforce conversation (7 min)
 Open the Agent preview panel (or Slack if connected).
@@ -139,7 +139,7 @@ Open the Agent preview panel (or Slack if connected).
    Expected: Agent returns the specific probability percentage from `target_analysis`.
 
 3. **Scenario comparison:**
-   > _"What if we only focus on high-probability deals — 70% or above?"_
+   > _"What if we only focus on high-probability deals, at 70% or above?"_
 
    Expected: Agent calls the action with `minProbability=70`, returns a tighter forecast.
 
@@ -239,19 +239,19 @@ System.debug(results[0].summary);
 > Add a custom header in the Named Credential (`X-API-Key: your-secret`). Set the API key via Heroku/AWS environment variable. Add a middleware in `main.py` that validates the header. Never put secrets in code.
 
 **"What about data sovereignty for EU customers?"**
-> Deploy the service in an EU region (Heroku EU runtime, AWS eu-west-1). The service never stores data — it's truly stateless. For maximum control, customers can run it in their own AWS VPC with a private endpoint, and Salesforce can connect via External Credential with certificate-based auth.
+> Deploy the service in an EU region (Heroku EU runtime, AWS eu-west-1). The service is stateless and never stores data. For maximum control, customers can run it in their own AWS VPC with a private endpoint, and Salesforce can connect via External Credential with certificate-based auth.
 
 **"How accurate is Monte Carlo vs. weighted pipeline?"**
-> Both give the same *expected value* (they converge mathematically). Monte Carlo's advantage is the *distribution* — it tells you the range and probability of outcomes, not just the average. For quota attainment decisions, the distribution is the point.
+> Both give the same *expected value* (they converge mathematically). Monte Carlo's advantage is the *distribution*. It shows the range of outcomes and how likely each is, as well as the average. For quota attainment decisions, the distribution is the point.
 
 **"Can we add ML to this? Better probability estimates?"**
-> Absolutely — that's the natural next step. The simulation engine can accept any probability distribution. You could add a `/calibrate` endpoint that takes historical win/loss data and returns calibrated probabilities to feed back into the simulation.
+> Yes, that would be the next step. The simulation engine can accept any probability distribution. You could add a `/calibrate` endpoint that takes historical win/loss data and returns calibrated probabilities to feed back into the simulation.
 
 ---
 
 ## Presenter Notes
 
 - **Pace**: Go slower on the architecture diagram than you think you need to. Attendees need time to absorb the callout chain.
-- **Jargon**: Avoid "Lambda calculus", "vectorized operations", "ASGI" — just say "the math runs fast" and "the server".
+- **Jargon**: Avoid "Lambda calculus", "vectorized operations" and "ASGI". Say "the math runs fast" and "the server".
 - **The money moment**: When you show a specific target probability (e.g., "68% chance of hitting $10M"), pause and let it land. That's the insight the customer is paying for.
 - **Bring customer context**: Before the session, look up the customer's public revenue targets (10-K, analyst estimates) and plug those numbers in as the `revenue_targets`. Nothing lands like: "You have a 58% chance of hitting your $4.2B guidance."

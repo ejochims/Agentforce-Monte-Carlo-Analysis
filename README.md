@@ -1,4 +1,4 @@
-# Agentforce Monte Carlo Revenue Forecasting
+# Agentforce Monte Carlo revenue forecasting
 
 > **Agentforce as Orchestrator**: a Salesforce Agentforce Agent that runs Monte Carlo
 > simulations on live pipeline data to answer probability-based revenue questions.
@@ -13,16 +13,16 @@ scenarios, and returns a plain-English answer in under a second.
 
 ---
 
-## Three Capabilities
+## What it does
 
-### 1. Revenue Forecast
+### 1. Revenue forecast
 *"Will I hit $25M this quarter?"* / *"Am I on track for quota?"*
 
 Runs a single Monte Carlo simulation against all open opportunities and returns the
 probability of hitting a specific revenue target, the expected outcome, and the realistic
 range (P10–P90).
 
-### 2. Forecast Scenarios: Commit / Most Likely / Best Case
+### 2. Forecast scenarios: commit, most likely and best case
 *"What is my commit vs. best case?"* / *"Show me my forecast scenarios"*
 
 Runs three Monte Carlo simulations in one call, each filtering the pipeline by a different
@@ -37,7 +37,7 @@ probability threshold to produce the standard sales forecasting tiers:
 A revenue target is optional. Without one, each tier returns its expected revenue range.
 With one, each tier also shows the probability of hitting that target.
 
-### 3. What-If Scenario Analysis
+### 3. What-if scenario analysis
 *"What if the Acme deal slips 30 days?"* / *"What if TechCo drops to 40%?"*
 
 Finds a named deal in the pipeline by partial name match, runs a baseline simulation,
@@ -50,7 +50,7 @@ Supports two types of changes (or both at once):
 
 ---
 
-## How It Works
+## How it works
 
 ```
 User: "Will I hit $25M this quarter?"
@@ -80,7 +80,7 @@ Agentforce LLM → User:
 
 ---
 
-## The Simulation Math
+## The simulation math
 
 The Monte Carlo engine runs vectorized simulations using NumPy:
 
@@ -131,9 +131,9 @@ flowchart TD
 
 ---
 
-## Agent Action Inputs & Outputs
+## Agent action inputs and outputs
 
-### Action 1: Run Revenue Forecast
+### Action 1: Run revenue forecast
 
 **Inputs**
 
@@ -157,7 +157,7 @@ flowchart TD
 
 ---
 
-### Action 2: Run Forecast Scenarios
+### Action 2: Run forecast scenarios
 
 **Inputs**
 
@@ -182,7 +182,7 @@ flowchart TD
 
 ---
 
-### Action 3: Run What-If Scenario
+### Action 3: Run what-if scenario
 
 **Inputs**
 
@@ -210,7 +210,7 @@ flowchart TD
 
 ---
 
-## Example Utterances
+## Example utterances
 
 **Revenue Forecast:**
 - *"Will I hit $25 million this quarter?"*
@@ -232,7 +232,7 @@ flowchart TD
 
 ---
 
-## Data Residency
+## Data residency
 
 Designed to answer *"what leaves Salesforce?"* clearly.
 
@@ -258,7 +258,7 @@ inside the customer's environment.
 
 ---
 
-## Repository Structure
+## Repository structure
 
 ```
 ├── api/
@@ -314,7 +314,7 @@ inside the customer's environment.
 
 ---
 
-## Quick Start: Local API
+## Quick start: local API
 
 ```bash
 # Clone and configure
@@ -347,7 +347,7 @@ curl -X POST http://localhost:8000/api/v1/simulate \
 
 ---
 
-## Quick Start: Salesforce Deployment
+## Quick start: Salesforce deployment
 
 **Prerequisites:** Salesforce org with Agentforce enabled, `sf` CLI installed.
 
@@ -371,7 +371,7 @@ Named Credential setup and troubleshooting.
 
 ---
 
-## Running Tests
+## Running tests
 
 **Python (simulation engine):**
 

@@ -1,4 +1,4 @@
-# Salesforce Setup Guide — Monte Carlo Forecast Integration
+# Salesforce setup guide: Monte Carlo forecast integration
 
 This guide walks through every Salesforce configuration step needed to connect
 Agentforce to the Monte Carlo simulation service. Follow these steps in order.
@@ -11,7 +11,7 @@ Agentforce to the Monte Carlo simulation service. Follow these steps in order.
 - SFDX CLI installed locally (`npm install -g @salesforce/cli`)
 
 The FastAPI service is already live at `https://monte-carlo-forecast-0b7519dafaaf.herokuapp.com`.
-All credential and action metadata in this repo already point to that URL — no
+All credential and action metadata in this repo already point to that URL. No
 URL configuration needed.
 
 ---
@@ -51,7 +51,7 @@ Verify in Setup → Apex Classes that `MonteCarloActionHandler` appears.
 
 ---
 
-## Step 2: Named Credential (pre-configured — deployed via manifest)
+## Step 2: Named Credential (already deployed by the manifest)
 
 Named Credentials store the external service URL and authentication so Apex
 code never hardcodes endpoints or secrets.
@@ -71,7 +71,7 @@ and points to `https://monte-carlo-forecast-0b7519dafaaf.herokuapp.com`.
    - **Label**: `Monte Carlo API Auth`
    - **Name**: `MonteCarlo_API_Auth`
    - **Authentication Protocol**: `No Authentication`
-     _(Use "Custom Header" if your deployment uses an API key — see note below)_
+     _(Use "Custom Header" if your deployment uses an API key. See the note below.)_
 4. Under **Principals**, add a new Principal:
    - **Parameter Name**: `default`
    - **Sequence Number**: 1
@@ -108,7 +108,7 @@ registration is not deployable via metadata).
    - **Select Named Credential**: `Monte Carlo API`
    - **Service Schema**: Select **"Enter Service URL"**
    - **Schema URL**: `https://monte-carlo-forecast-0b7519dafaaf.herokuapp.com/api/v1/schema`
-4. Click **Save & Next** — Salesforce will fetch and parse the OpenAPI schema
+4. Click **Save & Next**. Salesforce fetches and parses the OpenAPI schema.
 5. Review the operations shown (you should see `runMonteCarloSimulation` and `healthCheck`)
 6. Click **Next** and then **Done**
 
@@ -127,7 +127,7 @@ via the manifest in Step 0. The final step is attaching the topic to your agent.
 2. Open your Agent (or create a new one)
 3. Go to the **Topics** tab
 4. Click **Add Topic from Org**
-5. Select **Revenue Forecasting** — this includes the `Run Revenue Forecast` action
+5. Select **Revenue Forecasting**. This includes the `Run Revenue Forecast` action
 6. Save and **Activate** the agent
 
 The action's routing instructions (capability text) are pre-written in
@@ -174,7 +174,7 @@ If you need to register the action manually instead:
 
 | Output Variable | Use in Agent Response Template |
 |----------------|-------------------------------|
-| `summary` | Surface directly — pre-written natural language |
+| `summary` | Show as is. It's already written as natural language. |
 | `targetAnalysisJson` | Parse for specific target probabilities |
 | `expectedRevenue` | Use in custom response templates |
 
@@ -212,11 +212,11 @@ System.debug('Success: ' + outputs[0].success);
 ## Deployed Metadata Files
 
 All metadata is pre-configured and lives in `salesforce/force-app/main/default/`.
-No templates to fill in — the files are ready to deploy as-is.
+No templates to fill in. The files are ready to deploy as-is.
 
 | File | Type | Purpose |
 |------|------|---------|
-| `externalCredentials/MonteCarlo_API_Auth.externalCredential-meta.xml` | ExternalCredential | Auth container (Anonymous — no credentials needed) |
+| `externalCredentials/MonteCarlo_API_Auth.externalCredential-meta.xml` | ExternalCredential | Auth container (Anonymous: no credentials needed) |
 | `namedCredentials/MonteCarlo_API.namedCredential-meta.xml` | NamedCredential | Service endpoint (`monte-carlo-forecast.herokuapp.com`) |
 | `remoteSiteSettings/MonteCarlo_API.remoteSite-meta.xml` | RemoteSiteSetting | Callout whitelist for the Heroku domain |
 | `genAiFunctions/Run_Revenue_Forecast.genAiFunction-meta.xml` | GenAiFunction | Agentforce action wiring to MonteCarloActionHandler |
