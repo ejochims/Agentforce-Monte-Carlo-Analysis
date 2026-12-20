@@ -1,6 +1,6 @@
 # Agentforce Monte Carlo Revenue Forecasting
 
-> **Agentforce as Orchestrator** — a Salesforce Agentforce Agent that runs Monte Carlo
+> **Agentforce as Orchestrator**: a Salesforce Agentforce Agent that runs Monte Carlo
 > simulations on live pipeline data to answer probability-based revenue questions.
 >
 > *"What's my chance of hitting $25M this quarter?"*
@@ -9,7 +9,7 @@
 
 The agent queries the current user's open Opportunities in real time, ships only the
 anonymized deal math to a stateless simulation engine on Heroku, runs 10,000 Monte Carlo
-scenarios, and returns a plain-English answer — in under a second.
+scenarios, and returns a plain-English answer in under a second.
 
 ---
 
@@ -22,7 +22,7 @@ Runs a single Monte Carlo simulation against all open opportunities and returns 
 probability of hitting a specific revenue target, the expected outcome, and the realistic
 range (P10–P90).
 
-### 2. Forecast Scenarios — Commit / Most Likely / Best Case
+### 2. Forecast Scenarios: Commit / Most Likely / Best Case
 *"What is my commit vs. best case?"* / *"Show me my forecast scenarios"*
 
 Runs three Monte Carlo simulations in one call, each filtering the pipeline by a different
@@ -34,7 +34,7 @@ probability threshold to produce the standard sales forecasting tiers:
 | **Most Likely** | Likely to close | Probability ≥ 50% |
 | **Best Case** | Everything in pipeline | All open deals |
 
-A revenue target is optional — without one, each tier returns its expected revenue range.
+A revenue target is optional. Without one, each tier returns its expected revenue range.
 With one, each tier also shows the probability of hitting that target.
 
 ### 3. What-If Scenario Analysis
@@ -45,8 +45,8 @@ applies a hypothetical change in memory (no Salesforce data is modified), runs t
 simulation, and returns a before/after comparison with the net probability impact.
 
 Supports two types of changes (or both at once):
-- **Probability change** — `newProbabilityPct`: e.g., 40 means the deal drops to 40%
-- **Close date slip** — `closeDateSlipDays`: e.g., 30 means the deal pushes one month
+- **Probability change**: `newProbabilityPct`: e.g., 40 means the deal drops to 40%
+- **Close date slip**: `closeDateSlipDays`: e.g., 30 means the deal pushes one month
 
 ---
 
@@ -86,15 +86,14 @@ The Monte Carlo engine runs vectorized simulations using NumPy:
 
 1. Build arrays of `amounts` and `probabilities` from your open Opportunities
 2. Generate a random draw matrix (`num_simulations × n_deals`)
-3. `won_matrix = random_draws < probabilities` — each deal is independently won or lost
-4. `revenue_per_run = (won_matrix × amounts).sum(axis=1)` — total revenue per simulation
+3. `won_matrix = random_draws < probabilities`: each deal is independently won or lost
+4. `revenue_per_run = (won_matrix × amounts).sum(axis=1)`: total revenue per simulation
 5. Aggregate: mean, p10, p90, and probability of hitting each revenue target
 
 **Default: 10,000 simulations. Each run takes ~50ms.**
 
-Unlike weighted pipeline (which gives one deterministic number), Monte Carlo surfaces
-the full distribution — so you see not just the expected outcome, but how wide the
-cone of uncertainty is.
+Weighted pipeline gives one number. Monte Carlo gives the full distribution, so you
+see how wide the range of outcomes is as well as the expected value.
 
 ---
 
@@ -125,10 +124,10 @@ flowchart TD
 ```
 
 **What this diagram shows:**
-- Salesforce Opportunities stay in Salesforce — only deal math (`amount`, `probability`, `close_date`) leaves
+- Salesforce Opportunities stay in Salesforce. Only the deal math (`amount`, `probability`, `close_date`) leaves
 - `with sharing` on all Apex classes automatically scopes SOQL to the current user
-- The simulation service is fully stateless — no data stored after the HTTP response
-- The LLM never sees raw Opportunity data — only the computed narrative summary
+- The simulation service is fully stateless, with no data stored after the HTTP response
+- The LLM never sees raw Opportunity data, only the computed narrative summary
 
 ---
 
@@ -140,18 +139,18 @@ flowchart TD
 
 | Input | Type | Required | Description |
 |-------|------|----------|-------------|
-| `revenueTarget` | Number | Yes | Dollar amount to forecast. Extracted from user message — e.g., "Will I hit $25M?" → `25000000` |
+| `revenueTarget` | Number | Yes | Dollar amount to forecast. Extracted from the user's message, e.g., "Will I hit $25M?" → `25000000` |
 | `timeHorizonDays` | Number | No | Days from today to include. Blank = auto-calculates end of current quarter |
 
 **Outputs**
 
 | Output | Type | Description |
 |--------|------|-------------|
-| `summary` | String | Plain-English answer — read directly to the user |
+| `summary` | String | Plain-English answer, read directly to the user |
 | `targetProbabilityPct` | String | Probability of hitting the target, e.g., `"68.3%"` |
 | `expectedRevenue` | Number | Mean revenue across all simulations (USD) |
-| `p10Revenue` | Number | 10th percentile — pessimistic scenario |
-| `p90Revenue` | Number | 90th percentile — optimistic scenario |
+| `p10Revenue` | Number | 10th percentile (pessimistic scenario) |
+| `p90Revenue` | Number | 90th percentile (optimistic scenario) |
 | `opportunitiesAnalyzed` | Number | Count of open opportunities included |
 | `success` | Boolean | `true` if simulation completed successfully |
 | `errorMessage` | String | Error description if `success` is false |
@@ -171,7 +170,7 @@ flowchart TD
 
 | Output | Type | Description |
 |--------|------|-------------|
-| `overallSummary` | String | Combined narrative comparing all three tiers — read directly to the user |
+| `overallSummary` | String | Combined narrative comparing all three tiers, read directly to the user |
 | `commitProbabilityPct` | String | Probability of hitting target with committed deals (≥80%) |
 | `commitExpectedRevenue` | Number | Mean revenue in Commit scenario |
 | `commitP10Revenue` | Number | Pessimistic floor for Commit scenario |
@@ -189,7 +188,7 @@ flowchart TD
 
 | Input | Type | Required | Description |
 |-------|------|----------|-------------|
-| `dealSearchTerm` | String | Yes | Partial deal or account name — e.g., `"Acme"` matches `"Acme Corp Enterprise Deal"` |
+| `dealSearchTerm` | String | Yes | Partial deal or account name, e.g., `"Acme"` matches `"Acme Corp Enterprise Deal"` |
 | `revenueTarget` | Number | Yes | Dollar target for before/after probability comparison |
 | `newProbabilityPct` | Number | No | New win probability for the matched deal (0–100). Leave blank to keep existing |
 | `closeDateSlipDays` | Number | No | Push close date forward by this many days. Leave blank to keep existing |
@@ -199,7 +198,7 @@ flowchart TD
 
 | Output | Type | Description |
 |--------|------|-------------|
-| `overallSummary` | String | Before/after comparison narrative — read directly to the user |
+| `overallSummary` | String | Before/after comparison narrative, read directly to the user |
 | `dealFound` | String | Full name of the matched opportunity |
 | `baselineProbabilityPct` | String | Probability with current unmodified pipeline |
 | `baselineExpectedRevenue` | Number | Mean revenue with current pipeline |
@@ -229,7 +228,7 @@ flowchart TD
 - *"What if the Acme deal slips 30 days? Will I still hit $25M?"*
 - *"What happens to my $20M target if TechCo drops to 40%?"*
 - *"What if GlobalBank pushes to next quarter?"*
-- *"What if I close the Acme deal this week at 95% — does that get me to $25M?"*
+- *"What if I close the Acme deal this week at 95%? Does that get me to $25M?"*
 
 ---
 
@@ -238,9 +237,9 @@ flowchart TD
 Designed to answer *"what leaves Salesforce?"* clearly.
 
 **Leaves Salesforce (3 fields per opportunity):**
-- `amount` — deal size as a number
-- `probability` — win probability as a decimal (0.0–1.0)
-- `close_date` — expected close date (ISO format)
+- `amount`: deal size as a number
+- `probability`: win probability as a decimal (0.0–1.0)
+- `close_date`: expected close date (ISO format)
 - Opportunity `Id` as an anonymized internal identifier (not used in computation)
 
 **Never leaves Salesforce:**
@@ -250,7 +249,7 @@ Designed to answer *"what leaves Salesforce?"* clearly.
 
 **Why this is safe:**
 The simulation engine only needs the mathematical inputs. The response contains only
-computed statistics — no raw data is echoed back. All computation runs in ephemeral
+computed statistics, and no raw data is echoed back. All computation runs in ephemeral
 memory; nothing is stored after the HTTP response completes.
 
 For regulated industries, the service can be deployed in a customer-controlled
@@ -315,7 +314,7 @@ inside the customer's environment.
 
 ---
 
-## Quick Start — Local API
+## Quick Start: Local API
 
 ```bash
 # Clone and configure
@@ -348,7 +347,7 @@ curl -X POST http://localhost:8000/api/v1/simulate \
 
 ---
 
-## Quick Start — Salesforce Deployment
+## Quick Start: Salesforce Deployment
 
 **Prerequisites:** Salesforce org with Agentforce enabled, `sf` CLI installed.
 
@@ -400,7 +399,7 @@ sf apex run test \
 
 The live API is deployed at `https://monte-carlo-forecast-0b7519dafaaf.herokuapp.com`.
 
-All Salesforce metadata already points to this URL — no configuration needed for demos.
+All Salesforce metadata already points to this URL, so demos need no configuration.
 
 | Target | Command |
 |--------|---------|
