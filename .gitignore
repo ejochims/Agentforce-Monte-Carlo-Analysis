@@ -48,3 +48,20 @@ logs/
 
 # ── Salesforce DX tooling (local only, not source) ───────────────────────────
 .sfdx/
+
+# Local credentials and signing keys
+.env.*
+!.env.example
+!.env.sample
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+id_ecdsa
+.sf/
